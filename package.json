@@ -1,0 +1,8 @@
+{
+  "name": "ticket-cd-test",
+  "private": true,
+  "description": "화면 자동 캡처에 쓰는 도구",
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}
