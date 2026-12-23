@@ -5,4 +5,4 @@ images:
 - name: harpda/ticketing-backend
   newTag: "3.0"
 - name: harpda/ticketing-frontend
-  newTag: "3.0"
+  newTag: "3.1"
