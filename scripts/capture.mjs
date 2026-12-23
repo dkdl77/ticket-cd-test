@@ -74,7 +74,12 @@ try {
   if (view === 'history') q += '&rollback=0'
   if (view === 'sync') q += '&operation=true'
   await page.goto(`${ARGO}/applications/argocd/ticket1?${q}`)
-  if (view === 'diff') await page.getByText('Compact diff').waitFor({ timeout: 15000 }).catch(() => {})
+  if (view === 'diff') {
+    const compact = page.getByText('Compact diff')
+    await compact.waitFor({ timeout: 15000 }).catch(() => {})
+    await compact.click({ timeout: 5000 }).catch(() => {})
+    await page.waitForTimeout(500)
+  }
   await shot(page, 'argocd')
 } catch (e) { failed = true; console.error('Argo CD 캡처 실패:', e.message) }
 
