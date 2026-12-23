@@ -1,0 +1,11 @@
+# 1분마다 Git을 확인한다
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ticket2
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/dkdl77/ticket-cd-test.git
+  ref:
+    branch: main

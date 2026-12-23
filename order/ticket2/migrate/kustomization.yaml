@@ -1,0 +1,9 @@
+# 2부(DB 작업 순서)용. Flux가 첫 번째로 배포한다
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ticket2
+resources:
+- ../../../base/db
+- ../../../base/migrate
+components:
+- ../../../version

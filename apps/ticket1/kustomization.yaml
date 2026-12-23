@@ -1,0 +1,10 @@
+# 1부(AKS와 같은 시험)용. Argo CD가 배포한다. 배포 순서를 따로 정하지 않는다
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ticket1
+resources:
+- ../../base/db
+- ../../base/migrate
+- ../../base/web
+components:
+- ../../version

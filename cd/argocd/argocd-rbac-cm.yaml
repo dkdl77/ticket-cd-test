@@ -1,0 +1,12 @@
+# viewer 계정에 Argo CD가 기본으로 주는 조회 전용 역할을 준다
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:   # Argo CD는 이 이름표가 있는 설정만 읽는다. 지우면 Argo CD가 켜지지 않는다
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  policy.csv: |
+    g, viewer, role:readonly

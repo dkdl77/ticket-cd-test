@@ -1,0 +1,21 @@
+# 2부: DB 작업 순서
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ticket1
+  namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io   # 이 앱을 지우면 배포한 리소스도 함께 지운다
+spec:
+  project: ticket
+  source:
+    repoURL: https://github.com/dkdl77/ticket-cd-test.git
+    targetRevision: main
+    path: order/ticket1
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ticket1
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

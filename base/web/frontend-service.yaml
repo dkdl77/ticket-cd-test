@@ -1,0 +1,12 @@
+# frontend Pod로 가는 클러스터 내부 주소. 밖에서 들어오는 입구는 Gateway(gateway.yaml)가 맡는다
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: ticketing
+spec:
+  selector:
+    app: frontend
+  ports:
+  - port: 80
+    targetPort: 8080

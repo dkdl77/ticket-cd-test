@@ -1,0 +1,9 @@
+# Terraform이 만드는 파일. 상태 파일은 저장소에 올리지 않는다
+.terraform/
+*.tfstate
+tfplan
+*.tfstate.*
+.terraform.lock.hcl
+
+# 내려받은 Argo CD 명령 도구
+argocd.exe

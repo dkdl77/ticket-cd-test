@@ -1,0 +1,19 @@
+# Test 7 only. START is replaced by the command in the test guide (minute hour)
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ticket
+  namespace: argocd
+spec:
+  sourceRepos:
+  - https://github.com/dkdl77/ticket-cd-test.git
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: ticket1
+  syncWindows:
+  - kind: deny
+    schedule: 'START * * *'
+    duration: 10m
+    timeZone: Asia/Seoul
+    applications:
+    - '*'

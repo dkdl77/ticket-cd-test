@@ -1,0 +1,15 @@
+# 1부: AKS와 같은 시험. 확인 주기 1분, 상태 확인 제한 시간 2분
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ticket2-app
+  namespace: flux-system
+spec:
+  interval: 1m
+  timeout: 2m
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: ticket2
+  path: ./apps/ticket2

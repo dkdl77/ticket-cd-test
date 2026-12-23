@@ -1,0 +1,12 @@
+# ticket1에만 배포할 수 있는 프로젝트
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ticket
+  namespace: argocd
+spec:
+  sourceRepos:
+  - https://github.com/dkdl77/ticket-cd-test.git
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: ticket1

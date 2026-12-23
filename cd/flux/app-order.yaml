@@ -1,0 +1,34 @@
+# 2부: DB 작업 순서. 1번째 DB 작업
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ticket2-migrate
+  namespace: flux-system
+spec:
+  interval: 1m
+  timeout: 5m
+  prune: true
+  wait: true           # DB 작업이 끝날 때까지 기다린다
+  force: true          # Job은 수정할 수 없어서, 버전이 바뀌면 지우고 다시 만든다
+  sourceRef:
+    kind: GitRepository
+    name: ticket2
+  path: ./order/ticket2/migrate
+---
+# 2번째: 앱. DB 작업이 성공해야 배포한다
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ticket2-web
+  namespace: flux-system
+spec:
+  interval: 1m
+  timeout: 5m
+  prune: true
+  wait: true
+  dependsOn:
+  - name: ticket2-migrate
+  sourceRef:
+    kind: GitRepository
+    name: ticket2
+  path: ./order/ticket2/web

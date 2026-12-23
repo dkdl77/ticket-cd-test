@@ -1,0 +1,15 @@
+# 테스트 5용. frontend의 CPU 사용량에 따라 Pod를 2~6개로 조절한다. 테스트 5에서 kustomization.yaml에 추가한다
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: frontend
+  namespace: ticketing
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: frontend}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target: {type: Utilization, averageUtilization: 50}

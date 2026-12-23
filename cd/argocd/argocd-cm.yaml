@@ -1,0 +1,13 @@
+# Git 확인 주기를 Flux와 같은 1분으로 맞추고(기본 2~3분), 조회 전용 계정 viewer를 만든다
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+  labels:   # Argo CD는 이 이름표가 있는 설정만 읽는다. 지우면 Argo CD가 켜지지 않는다
+    app.kubernetes.io/name: argocd-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  timeout.reconciliation: 60s
+  timeout.reconciliation.jitter: 0s
+  accounts.viewer: login
