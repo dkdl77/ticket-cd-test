@@ -8,3 +8,4 @@ resources:
 - frontend-deployment.yaml
 - frontend-service.yaml
 - pdb.yaml
+- frontend-hpa.yaml

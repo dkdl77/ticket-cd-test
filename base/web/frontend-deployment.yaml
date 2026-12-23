@@ -5,7 +5,6 @@ metadata:
   name: frontend
   namespace: ticketing
 spec:
-  replicas: 2
   progressDeadlineSeconds: 90   # 테스트용: 배포가 90초 동안 진행되지 않으면 실패로 표시한다(기본 600초)
   strategy:
     type: RollingUpdate
