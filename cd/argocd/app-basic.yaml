@@ -12,6 +12,10 @@ spec:
     repoURL: https://github.com/dkdl77/ticket-cd-test.git
     targetRevision: main
     path: apps/ticket1
+    kustomize:
+      images:   # ECR 주소로만 바꾼다. 버전은 Git의 version 폴더를 따른다
+      - harpda/ticketing-backend=ECR_REGISTRY/hky-cdtest-backend
+      - harpda/ticketing-frontend=ECR_REGISTRY/hky-cdtest-frontend
   destination:
     server: https://kubernetes.default.svc
     namespace: ticket1

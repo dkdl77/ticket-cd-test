@@ -13,3 +13,8 @@ spec:
     kind: GitRepository
     name: ticket2
   path: ./apps/ticket2
+  images:   # ECR 주소로만 바꾼다. 버전은 Git의 version 폴더를 따른다
+  - name: harpda/ticketing-backend
+    newName: ECR_REGISTRY/hky-cdtest-backend
+  - name: harpda/ticketing-frontend
+    newName: ECR_REGISTRY/hky-cdtest-frontend

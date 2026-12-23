@@ -14,6 +14,11 @@ spec:
     kind: GitRepository
     name: ticket2
   path: ./order/ticket2/migrate
+  images:   # ECR 주소로만 바꾼다. 버전은 Git의 version 폴더를 따른다
+  - name: harpda/ticketing-backend
+    newName: ECR_REGISTRY/hky-cdtest-backend
+  - name: harpda/ticketing-frontend
+    newName: ECR_REGISTRY/hky-cdtest-frontend
 ---
 # 2번째: 앱. DB 작업이 성공해야 배포한다
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -32,3 +37,8 @@ spec:
     kind: GitRepository
     name: ticket2
   path: ./order/ticket2/web
+  images:   # ECR 주소로만 바꾼다. 버전은 Git의 version 폴더를 따른다
+  - name: harpda/ticketing-backend
+    newName: ECR_REGISTRY/hky-cdtest-backend
+  - name: harpda/ticketing-frontend
+    newName: ECR_REGISTRY/hky-cdtest-frontend

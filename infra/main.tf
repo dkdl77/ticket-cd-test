@@ -1,4 +1,4 @@
-# CD 검증 테스트용 EKS 2개. 테스트가 끝나면 terraform destroy로 모두 지운다.
+# CD 검증 테스트용 EKS 2개와 ECR. 테스트가 끝나면 terraform destroy로 모두 지운다.
 # 팀 저장소 ticket-infra의 aws/30-compute 설정(버전, 노드 종류)을 따랐다. 팀의 VPC와 EKS는 건드리지 않는다.
 terraform {
   required_version = ">= 1.14.0"
@@ -31,7 +31,7 @@ locals {
 
   subnets = {
     a = { az = "ap-northeast-2a", cidr = "10.90.1.0/24" }
-    b = { az = "ap-northeast-2b", cidr = "10.90.2.0/24" }
+    b = { az = "ap-northeast-2c", cidr = "10.90.2.0/24" }
   }
 }
 
@@ -151,6 +151,19 @@ resource "aws_eks_addon" "after_node" {
   addon_name   = each.value.addon
 
   depends_on = [aws_eks_node_group.this]
+}
+
+#
+# 테스트용 이미지 저장소(ECR). 팀의 실제 ECR과 이름을 나눠 둔다
+#
+resource "aws_ecr_repository" "this" {
+  for_each = toset(["backend", "frontend"])
+
+  name                 = "hky-cdtest-${each.key}"
+  image_tag_mutability = "IMMUTABLE" # 같은 버전 번호로 다른 이미지를 덮어쓰지 못하게 한다
+  force_delete         = true        # 이미지가 있어도 terraform destroy로 지운다
+
+  tags = { Name = "hky-cdtest-${each.key}" }
 }
 
 output "cluster_names" {

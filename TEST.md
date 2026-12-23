@@ -9,7 +9,7 @@
 **준비 1. 시작 전 확인**
 
 - 테스트용 EKS 2개를 만들고 `terraform apply`를 실행해도 된다는 것을 확인했다(2026-12-24). EKS 요금은 클러스터 1개에 시간당 0.10달러이고(출처 15), c7i.large 4대 요금이 따로 든다.
-- `git`, `aws`, `terraform`, `kubectl`, `helm`이 설치돼 있어야 한다.
+- `git`, `aws`, `terraform`, `kubectl`, `helm`, `docker`가 설치돼 있어야 한다.
 
 **준비 2. 저장소 만들기**
 
@@ -48,6 +48,9 @@ terraform plan
 terraform apply
 cd ..
 
+# 티켓 앱 이미지 3.0, 3.1, 4.0을 테스트용 ECR에 넣는다 (Docker Desktop을 먼저 켠다)
+.\scripts\copy-images.ps1
+
 # 두 클러스터에 짧은 이름을 붙여 연결한다
 aws eks update-kubeconfig --region ap-northeast-2 --name hky-cdtest-argocd --alias cd-argocd --profile terraform-apply
 aws eks update-kubeconfig --region ap-northeast-2 --name hky-cdtest-flux --alias cd-flux --profile terraform-apply
@@ -55,7 +58,7 @@ kubectl --context cd-argocd get nodes
 kubectl --context cd-flux get nodes
 ```
 
-두 클러스터 모두 노드 2대가 `Ready`면 된다. 새 터미널을 열면 AWS 로그인 명령을 다시 실행한다.
+ECR 2곳에 `3.0`, `3.1`, `4.0`이 있고, 두 클러스터 모두 노드 2대가 `Ready`면 된다. 새 터미널을 열면 AWS 로그인 명령을 다시 실행한다.
 
 **준비 4. Argo CD 설치 (걸린 시간 기록)**
 
@@ -114,8 +117,9 @@ kubectl --context cd-flux port-forward svc/flux-operator -n flux-system 9080:908
 
 ```powershell
 .\scripts\secret.ps1
-kubectl --context cd-argocd apply -f cd/argocd/project.yaml -f cd/argocd/app-basic.yaml
-kubectl --context cd-flux apply -f cd/flux/source.yaml -f cd/flux/app-basic.yaml
+kubectl --context cd-argocd apply -f cd/argocd/project.yaml
+kubectl --context cd-flux apply -f cd/flux/source.yaml
+.\scripts\apply-app.ps1 -Stage basic
 .\scripts\measure.ps1 -Until Deployed -App backend -Tag 3.0
 .\scripts\status.ps1
 ```
@@ -244,8 +248,7 @@ kubectl --context cd-flux delete kustomization.kustomize.toolkit.fluxcd.io ticke
 kubectl --context cd-argocd get deployment,job -n ticket1
 kubectl --context cd-flux get deployment,job -n ticket2
 
-kubectl --context cd-argocd apply -f cd/argocd/app-order.yaml
-kubectl --context cd-flux apply -f cd/flux/app-order.yaml
+.\scripts\apply-app.ps1 -Stage order
 .\scripts\measure.ps1 -Until Deployed -App backend -Tag 3.1
 ```
 

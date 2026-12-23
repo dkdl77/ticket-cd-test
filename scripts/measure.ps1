@@ -11,6 +11,7 @@ param(
   [string]$FluxName = 'ticket2-app',
   [int]$LimitSeconds = 600
 )
+$head = git rev-parse HEAD
 $targets = @(
   @{ Name = 'Argo CD'; Ctx = 'cd-argocd'; Ns = 'ticket1'; Start = Get-Date; Done = $false },
   @{ Name = 'Flux'; Ctx = 'cd-flux'; Ns = 'ticket2'; Start = Get-Date; Done = $false }
@@ -29,14 +30,18 @@ while ($targets | Where-Object { -not $_.Done }) {
     if ($Until -eq 'Failed') {
       if ($t.Name -eq 'Argo CD') {
         $a = kubectl --context $t.Ctx get application ticket1 -n argocd -o json | ConvertFrom-Json
-        $ok = ($a.status.health.status -eq 'Degraded') -or ($a.status.operationState.phase -in 'Failed', 'Error') -or ($a.status.operationState.retryCount -ge 1)
+        # 방금 올린 커밋의 결과만 본다. 이전 배포의 실패 기록을 잘못 읽지 않게 한다
+        $op = $a.status.operationState
+        $failed = ($op.operation.sync.revision -eq $head) -and (($op.phase -in 'Failed', 'Error') -or ($op.retryCount -ge 1))
+        $ok = $failed -or (($a.status.sync.revision -eq $head) -and ($op.operation.sync.revision -eq $head) -and ($a.status.health.status -eq 'Degraded'))
       } else {
         $k = kubectl --context $t.Ctx get kustomization.kustomize.toolkit.fluxcd.io $FluxName -n flux-system -o json | ConvertFrom-Json
-        $ok = [bool]($k.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'False' -and $_.reason -ne 'DependencyNotReady' })
+        $ok = "$($k.status.lastAttemptedRevision)".EndsWith($head) -and [bool]($k.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'False' -and $_.reason -ne 'DependencyNotReady' })
       }
     } else {
-      $d = kubectl --context $t.Ctx get deployment $App -n $t.Ns -o json | ConvertFrom-Json
-      if ($Until -eq 'Drift') { $ok = $d.spec.replicas -eq 2 }
+      $d = kubectl --context $t.Ctx get deployment $App -n $t.Ns --ignore-not-found -o json | ConvertFrom-Json
+      if (-not $d) { $ok = $false }   # 아직 배포 전
+      elseif ($Until -eq 'Drift') { $ok = $d.spec.replicas -eq 2 }
       else {
         $n = $d.spec.replicas
         $ok = $d.spec.template.spec.containers[0].image.EndsWith(":$Tag") -and $d.status.observedGeneration -ge $d.metadata.generation -and $d.status.updatedReplicas -eq $n -and $d.status.replicas -eq $n -and $d.status.availableReplicas -eq $n

@@ -9,7 +9,7 @@ Argo CD와 Flux를 EKS에서 비교하는 테스트용 저장소다. 실제 서�
 | `apps` | 1부: AKS와 같은 시험. `ticket1`은 Argo CD, `ticket2`는 Flux |
 | `order` | 2부: DB 작업을 먼저 끝내고 앱을 배포하는 구조 |
 | `cd` | Argo CD와 Flux 설정 |
-| `infra` | 테스트용 EKS 2개를 만드는 Terraform |
-| `scripts` | 비밀값 만들기, 시간·메모리 측정, 상태 확인 |
+| `infra` | 테스트용 EKS 2개와 ECR을 만드는 Terraform |
+| `scripts` | 이미지를 ECR로 복사, 비밀값 만들기, 시간·메모리 측정, 상태 확인 |
 
 순서는 [TEST.md](TEST.md)를 따른다. Claude에게 맡길 때의 규칙은 [CLAUDE.md](CLAUDE.md)에 있다.
